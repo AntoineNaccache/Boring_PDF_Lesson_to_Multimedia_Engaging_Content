@@ -1,0 +1,25 @@
+**HOOK (0:00‑0:15)**  
+*“Imagine you’re stuck on a math problem that seems unsolvable – no matter what you try, you can’t find a number that makes the equation true. Suddenly, someone pulls out a magic key and says, ‘There’s always somebody who can open this door.’”*  
+
+*Wait, what?*  
+[Visual cue: A closed door labeled “Polynomial Equation” with a swirling, glowing key spinning in front of it.]
+
+**CORE CONCEPT (0:15‑1:15)**  
+That key is the *Fundamental Theorem of Algebra*. It says **every** polynomial that has complex coefficients has at least one complex root. In plain English: *once you add the imaginary unit “i” (which satisfies i² = –1) to the mix, you’re never stuck without a solution.*  
+
+Think of a polynomial as a recipe: the coefficients are ingredients, the power of the variable is the secret ingredient’s amount. Even if the recipe looks messy, the theorem guarantees there is at least one combination of ingredients that gives you the final dish. It’s like the promise that no equation over the complex numbers is “missing a piece.”  
+
+To see why, it helps to picture the polynomial as a shape that curves up and down across the complex plane. The theorem tells us that no matter how wiggly, it will cross the horizontal axis somewhere – that crossing point is the root. It’s a pillared idea that lets us factor everything into linear pieces, solve equations, and build further mathematics on a solid ground.  
+
+**WHY IT MATTERS (1:15‑1:40)**  
+Why does that matter for you? Because the entire world of engineering, physics, and even computer graphics relies on being able to find roots quickly. Want to tune a radio, stabilize a spacecraft, or render a realistic 3‑D curve? You’re solving polynomial equations in disguise. The guarantee that a solution exists, and that you can approximate it, gives us the computational tools we need.  
+
+**CLOSER (1:40‑2:00)**  
+So the next time you hit a stubborn formula, remember that the big, bold art of the *Fundamental Theorem of Algebra* assures you that a solution hides somewhere – just outside the obvious. It’s the reason that math never gets stuck at a dead end.  
+
+[Visual cue: The door opens, revealing a shining treasure chest labeled “Roots.”]  
+
+*To the formula testers out there—mind blown!*
+
+12:56:38
+📋

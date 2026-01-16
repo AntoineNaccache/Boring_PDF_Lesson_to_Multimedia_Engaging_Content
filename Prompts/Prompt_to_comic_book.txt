@@ -1,0 +1,47 @@
+I have uploaded a PDF lesson. Please create a comic book image concept based on this content.
+
+**IMAGE SPECIFICATIONS:**
+
+TARGET: Students aged 18-23
+FORMAT: Single dramatic comic book panel (or specify: "3-panel strip" / "full page layout")
+STYLE: Modern comic book aesthetic (vibrant colors, dynamic angles, bold lines)
+
+**CONTENT EXTRACTION:**
+1. Identify the MOST visual/dramatic concept from the PDF
+2. Create a metaphorical or literal scene that illustrates it
+3. Include minimal text (speech bubbles, captions, or labels)
+
+**PROVIDE:**
+
+1. SCENE DESCRIPTION (2-3 sentences)
+   - What's happening in the image
+   - The "moment" being captured
+
+2. DETAILED IMAGE PROMPT (for AI image generation)
+   Include:
+   - Art style specifications
+   - Character descriptions (if any)
+   - Setting/background details
+   - Color palette
+   - Composition/camera angle
+   - Mood/atmosphere
+   - Text elements (speech bubbles, labels, sound effects)
+
+3. EDUCATIONAL OVERLAY
+   - What concept this image teaches
+   - Key term labels/annotations to add
+   - Optional: Small text box with core definition
+
+**EXAMPLE OUTPUT FORMAT:**
+
+**Scene:** [Brief description]
+
+**Image Prompt:**
+"Comic book style illustration, [detailed description], vibrant colors, dynamic composition, [specific elements], bold ink lines, professional comic art quality, 4K"
+
+**Educational Elements:**
+- Label: [term] pointing to [element]
+- Caption box: [key definition]
+- Character dialogue: [explanation in speech bubble]
+
+Generate the comic concept now.
