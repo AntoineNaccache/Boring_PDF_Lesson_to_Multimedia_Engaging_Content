@@ -23,13 +23,23 @@ import {
   ChevronRight,
   Download,
   Share2,
+  Loader2,
+  AlertCircle,
 } from "lucide-react"
+import { getConversionResult, sendChatMessage, pollJobStatus, type StepData, type ComicPageData } from "@/lib/api"
 
 function ResultsContent() {
   const searchParams = useSearchParams()
+  const jobId = searchParams.get("jobId")
   const format = searchParams.get("format") || "video"
   const filename = searchParams.get("filename") || "tutorial.pdf"
 
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [result, setResult] = useState<any>(null)
+  const [steps, setSteps] = useState<StepData[]>([])
+  const [comicPages, setComicPages] = useState<ComicPageData[]>([])
+  
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentStep, setCurrentStep] = useState(0)
   const [currentComicPage, setCurrentComicPage] = useState(0)
@@ -37,83 +47,142 @@ function ResultsContent() {
     { role: "bot", content: "Hello! I'm your AI assistant. Ask me anything about the tutorial content!" },
   ])
   const [inputMessage, setInputMessage] = useState("")
+  const [isSendingMessage, setIsSendingMessage] = useState(false)
   const chatEndRef = useRef<HTMLDivElement>(null)
+
+  // Load conversion result
+  useEffect(() => {
+    const loadResult = async () => {
+      if (!jobId) {
+        setError("No job ID provided")
+        setIsLoading(false)
+        return
+      }
+
+      try {
+        setIsLoading(true)
+        
+        // Poll for job completion
+        await pollJobStatus(Number(jobId), (status) => {
+          console.log("Job status:", status.status)
+        })
+
+        // Get the conversion result
+        const conversionResult = await getConversionResult(Number(jobId))
+        setResult(conversionResult)
+
+        // Set format-specific data
+        if (conversionResult.steps_data) {
+          setSteps(conversionResult.steps_data)
+        }
+        if (conversionResult.comic_images) {
+          setComicPages(conversionResult.comic_images)
+        }
+
+        setIsLoading(false)
+      } catch (err: any) {
+        console.error("Error loading result:", err)
+        setError(err.message || "Failed to load conversion result")
+        setIsLoading(false)
+      }
+    }
+
+    loadResult()
+  }, [jobId])
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages])
 
-  const handleSendMessage = () => {
-    if (!inputMessage.trim()) return
+  const handleSendMessage = async () => {
+    if (!inputMessage.trim() || !jobId || isSendingMessage) return
 
-    setMessages((prev) => [...prev, { role: "user", content: inputMessage }])
+    const userMessage = inputMessage
+    setMessages((prev) => [...prev, { role: "user", content: userMessage }])
+    setInputMessage("")
+    setIsSendingMessage(true)
 
-    // Simulate bot response
-    setTimeout(() => {
+    try {
+      // Send message to backend
+      const response = await sendChatMessage(Number(jobId), userMessage)
+      setMessages((prev) => [...prev, response.message])
+    } catch (err: any) {
+      console.error("Chat error:", err)
       setMessages((prev) => [
         ...prev,
         {
           role: "bot",
-          content:
-            "That's a great question! Based on the tutorial content, I can help explain that concept further. The key point is to follow each step carefully and ensure you understand the underlying principles before moving on.",
+          content: "Sorry, I encountered an error. Please try again.",
         },
       ])
-    }, 1000)
-
-    setInputMessage("")
+    } finally {
+      setIsSendingMessage(false)
+    }
   }
 
-  const steps = [
+  // Show loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen">
+        <ThreeScene variant="results" />
+        <Navbar />
+        <main className="pt-20 pb-8 px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl flex items-center justify-center min-h-[60vh]">
+            <Card className="border-border/50 bg-card/80 backdrop-blur-sm p-8">
+              <div className="flex flex-col items-center gap-4">
+                <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                <h2 className="text-xl font-semibold">Processing Your Conversion</h2>
+                <p className="text-muted-foreground text-center max-w-md">
+                  Please wait while we transform your PDF. This may take a few moments...
+                </p>
+              </div>
+            </Card>
+          </div>
+        </main>
+      </div>
+    )
+  }
+
+  // Show error state
+  if (error || !result) {
+    return (
+      <div className="min-h-screen">
+        <ThreeScene variant="results" />
+        <Navbar />
+        <main className="pt-20 pb-8 px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl flex items-center justify-center min-h-[60vh]">
+            <Card className="border-red-500/50 bg-red-500/10 backdrop-blur-sm p-8">
+              <div className="flex flex-col items-center gap-4">
+                <AlertCircle className="h-12 w-12 text-red-500" />
+                <h2 className="text-xl font-semibold text-red-500">Conversion Failed</h2>
+                <p className="text-red-500/80 text-center max-w-md">
+                  {error || "Unable to load conversion result"}
+                </p>
+                <Button onClick={() => window.location.href = "/upload"}>Try Again</Button>
+              </div>
+            </Card>
+          </div>
+        </main>
+      </div>
+    )
+  }
+
+  // Use fallback data if backend doesn't return complete data
+  const displaySteps = steps.length > 0 ? steps : [
     {
       number: 1,
       title: "Getting Started",
-      description:
-        "Begin by opening your development environment and creating a new project. Make sure you have all the necessary dependencies installed.",
-      details:
-        "Initialize your project with the required configuration files and set up your folder structure according to best practices.",
-    },
-    {
-      number: 2,
-      title: "Setting Up Components",
-      description: "Create the main component structure following the architecture outlined in the tutorial.",
-      details: "Break down your UI into reusable components that can be composed together to build complex interfaces.",
-    },
-    {
-      number: 3,
-      title: "Adding Functionality",
-      description: "Implement the core logic and event handlers to make your components interactive.",
-      details: "Use state management patterns to handle user interactions and data flow between components.",
-    },
-    {
-      number: 4,
-      title: "Styling & Polish",
-      description: "Apply styles and animations to enhance the visual appearance and user experience.",
-      details: "Use CSS-in-JS or utility classes to create responsive layouts that work across all device sizes.",
-    },
-    {
-      number: 5,
-      title: "Testing & Deployment",
-      description: "Test your application thoroughly and prepare it for production deployment.",
-      details: "Write unit tests, perform integration testing, and optimize your build for production environments.",
+      description: "Begin by reviewing the tutorial content.",
+      details: "Follow the instructions carefully and take notes as needed.",
     },
   ]
 
-  const comicPages = [
+  const displayComicPages = comicPages.length > 0 ? comicPages : [
     {
       id: 1,
-      title: "Chapter 1: The Beginning",
-      query: "comic book style illustration of a developer starting a project",
-    },
-    { id: 2, title: "Chapter 2: Building Blocks", query: "comic book style illustration of coding components" },
-    {
-      id: 3,
-      title: "Chapter 3: Adding Magic",
-      query: "comic book style illustration of adding functionality to an app",
-    },
-    {
-      id: 4,
-      title: "Chapter 4: The Grand Finale",
-      query: "comic book style illustration of launching a completed app",
+      title: "Chapter 1",
+      query: "tutorial content visualization",
+      image_path: undefined,
     },
   ]
 
@@ -210,8 +279,8 @@ function ResultsContent() {
                     <TabsContent value="comic" className="m-0">
                       <div className="aspect-[4/3] bg-background/50 relative">
                         <img
-                          src={`/.jpg?height=600&width=800&query=${encodeURIComponent(comicPages[currentComicPage].query)}`}
-                          alt={comicPages[currentComicPage].title}
+                          src={displayComicPages[currentComicPage].image_path || `/.jpg?height=600&width=800&query=${encodeURIComponent(displayComicPages[currentComicPage].query)}`}
+                          alt={displayComicPages[currentComicPage].title}
                           className="w-full h-full object-contain"
                         />
                       </div>
@@ -227,13 +296,13 @@ function ResultsContent() {
                             Previous
                           </Button>
                           <span className="text-sm text-muted-foreground">
-                            {comicPages[currentComicPage].title} ({currentComicPage + 1}/{comicPages.length})
+                            {displayComicPages[currentComicPage].title} ({currentComicPage + 1}/{displayComicPages.length})
                           </span>
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => setCurrentComicPage(Math.min(comicPages.length - 1, currentComicPage + 1))}
-                            disabled={currentComicPage === comicPages.length - 1}
+                            onClick={() => setCurrentComicPage(Math.min(displayComicPages.length - 1, currentComicPage + 1))}
+                            disabled={currentComicPage === displayComicPages.length - 1}
                           >
                             Next
                             <ChevronRight className="h-4 w-4 ml-1" />
@@ -246,7 +315,7 @@ function ResultsContent() {
                     <TabsContent value="steps" className="m-0 p-4">
                       <ScrollArea className="h-[400px] pr-4">
                         <div className="space-y-4">
-                          {steps.map((step, index) => (
+                          {displaySteps.map((step, index) => (
                             <div
                               key={step.number}
                               className={cn(
@@ -293,13 +362,13 @@ function ResultsContent() {
                 <CardContent>
                   <div className="flex items-center gap-3 mb-3">
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold">
-                      {steps[currentStep].number}
+                      {displaySteps[currentStep].number}
                     </span>
-                    <h3 className="text-xl font-semibold">{steps[currentStep].title}</h3>
+                    <h3 className="text-xl font-semibold">{displaySteps[currentStep].title}</h3>
                   </div>
-                  <p className="text-muted-foreground mb-4">{steps[currentStep].description}</p>
+                  <p className="text-muted-foreground mb-4">{displaySteps[currentStep].description}</p>
                   <div className="p-4 bg-secondary/50 rounded-lg">
-                    <p className="text-sm">{steps[currentStep].details}</p>
+                    <p className="text-sm">{displaySteps[currentStep].details}</p>
                   </div>
                   <div className="flex gap-2 mt-4">
                     <Button
@@ -313,8 +382,8 @@ function ResultsContent() {
                     </Button>
                     <Button
                       size="sm"
-                      onClick={() => setCurrentStep(Math.min(steps.length - 1, currentStep + 1))}
-                      disabled={currentStep === steps.length - 1}
+                      onClick={() => setCurrentStep(Math.min(displaySteps.length - 1, currentStep + 1))}
+                      disabled={currentStep === displaySteps.length - 1}
                     >
                       Next Step
                       <ChevronRight className="h-4 w-4 ml-1" />
@@ -376,10 +445,15 @@ function ResultsContent() {
                         placeholder="Ask about the tutorial..."
                         value={inputMessage}
                         onChange={(e) => setInputMessage(e.target.value)}
+                        disabled={isSendingMessage}
                         className="flex-1"
                       />
-                      <Button type="submit" size="icon">
-                        <Send className="h-4 w-4" />
+                      <Button type="submit" size="icon" disabled={isSendingMessage || !inputMessage.trim()}>
+                        {isSendingMessage ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Send className="h-4 w-4" />
+                        )}
                       </Button>
                     </form>
                   </div>
