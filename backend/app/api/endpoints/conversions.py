@@ -2,15 +2,18 @@
 Conversion processing and results endpoints
 """
 import json
+from datetime import datetime
 from typing import List, Optional
 from fastapi import APIRouter, HTTPException, Depends, BackgroundTasks
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 
 from app.core.database import get_db
 from app.models.conversion import ConversionJob, ConversionResult, ConversionStatus
 from app.models.schemas import (
     ConversionJobResponse,
     ConversionResultResponse,
+    ChatRequest,
     ChatResponse,
     StepData,
     ComicPageData
@@ -43,7 +46,7 @@ async def start_conversion(
 
     # Update job status
     job.status = ConversionStatus.PROCESSING
-    job.processing_started_at = db.func.now()
+    job.processing_started_at = datetime.utcnow()
     db.commit()
 
     # Add background task
@@ -94,14 +97,14 @@ async def process_conversion_job(job_id: int, db: Session):
 
         # Update job status
         job.status = ConversionStatus.COMPLETED
-        job.processing_completed_at = db.func.now()
+        job.processing_completed_at = datetime.utcnow()
         db.commit()
 
     except Exception as e:
         # Update job with error
         job.status = ConversionStatus.FAILED
         job.error_message = str(e)
-        job.processing_completed_at = db.func.now()
+        job.processing_completed_at = datetime.utcnow()
         db.commit()
 
 
@@ -135,12 +138,19 @@ async def get_conversion_result(job_id: int, db: Session = Depends(get_db)):
         "content_type": result.content_type,
         "title": result.title,
         "description": result.description,
-        "content_data": result.content_data,
+        "content_data": None,  # Will be parsed below
         "video_path": result.video_path,
         "comic_images": result.comic_images,
         "steps_data": result.steps_data,
         "created_at": result.created_at
     }
+
+    # Parse content_data from JSON string to dict if it exists
+    if result.content_data:
+        try:
+            response_data["content_data"] = json.loads(result.content_data)
+        except:
+            response_data["content_data"] = None
 
     # Convert JSON strings back to objects for API response
     if result.steps_data:
@@ -163,7 +173,7 @@ async def get_conversion_result(job_id: int, db: Session = Depends(get_db)):
 @router.post("/jobs/{job_id}/chat", response_model=ChatResponse)
 async def chat_with_content(
     job_id: int,
-    message: str,
+    request: ChatRequest,
     db: Session = Depends(get_db)
 ):
     """
@@ -181,7 +191,7 @@ async def chat_with_content(
         context = "Content not available"
 
     # Generate AI response
-    ai_response = await ai_service.chat_with_content(message, context)
+    ai_response = await ai_service.chat_with_content(request.message, context)
 
     return ChatResponse(
         message={

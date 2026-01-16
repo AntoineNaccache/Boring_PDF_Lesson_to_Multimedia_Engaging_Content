@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     SERVER_PORT: int = 8000
 
     # CORS Configuration
-    BACKEND_CORS_ORIGINS: List[AnyHttpUrl] = [
+    BACKEND_CORS_ORIGINS: List[str] = [
         "http://localhost:3000",  # Next.js dev server
         "http://localhost:8000",  # FastAPI server
     ]
@@ -35,7 +35,10 @@ class Settings(BaseSettings):
     ) -> Union[List[str], str]:
         if isinstance(v, str) and not v.startswith("["):
             return [i.strip() for i in v.split(",")]
-        elif isinstance(v, (list, str)):
+        elif isinstance(v, list):
+            # Handle list of strings from JSON array in .env
+            return [str(item).strip('"') for item in v]
+        elif isinstance(v, str):
             return v
         raise ValueError(v)
 

@@ -115,6 +115,11 @@ class ChatMessage(BaseModel):
     content: str = Field(..., description="Message content")
 
 
+class ChatRequest(BaseModel):
+    """Request schema for chatbot"""
+    message: str = Field(..., description="User message")
+
+
 class ChatResponse(BaseModel):
     """Response schema for chatbot"""
     message: ChatMessage

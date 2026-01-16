@@ -40,9 +40,12 @@ app = FastAPI(
 )
 
 # Set up CORS
+cors_origins = [str(origin) for origin in settings.BACKEND_CORS_ORIGINS]
+logger.info(f"CORS origins: {cors_origins}")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.BACKEND_CORS_ORIGINS,
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -59,10 +62,21 @@ async def health_check():
 async def global_exception_handler(request: Request, exc: Exception):
     """Global exception handler"""
     logger.error(f"Unhandled exception: {exc}", exc_info=True)
-    return JSONResponse(
+    response = JSONResponse(
         status_code=500,
         content={"detail": "Internal server error"}
     )
+
+    # Ensure CORS headers are added to error responses
+    origin = request.headers.get("origin")
+    cors_origins = [str(origin) for origin in settings.BACKEND_CORS_ORIGINS]
+    if origin and origin in cors_origins:
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Access-Control-Allow-Credentials"] = "true"
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS, PATCH"
+        response.headers["Access-Control-Allow-Headers"] = "*"
+
+    return response
 
 
 # Include API routes
