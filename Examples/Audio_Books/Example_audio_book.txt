@@ -1,0 +1,137 @@
+[pause]
+
+Have you ever wondered why mathematicians were finally able to say,
+“Okay. We’re done. There’s nowhere else to go.”
+
+[pause]
+
+That’s not a joke.
+That moment exists in math history.
+And it’s wrapped inside something called the Fundamental Theorem of Algebra.
+
+[brief pause]
+
+Let me tell you a story.
+
+OPENING — First thirty seconds
+
+Around the year seventeen hundred, mathematicians were arguing fiercely.
+They already had real numbers.
+Then they invented complex numbers.
+Numbers with imaginary parts.
+Numbers like i, the square root of minus one.
+
+[pause]
+
+And suddenly, a question exploded.
+
+[brief pause]
+
+Is this enough?
+Or would we someday discover an equation so stubborn that even complex numbers couldn’t solve it?
+
+[pause]
+
+The answer to that question changed mathematics forever.
+
+MAIN CONTENT — Narrative explanation
+
+Here’s the idea.
+
+A polynomial is an expression built from powers.
+Things like t squared plus one.
+Or much bigger monsters with dozens of terms.
+
+[pause]
+
+For centuries, mathematicians noticed a pattern.
+Some equations had solutions.
+Others didn’t.
+And every time an equation failed…
+they invented new numbers to fix the problem.
+
+[brief pause]
+
+Negative numbers.
+Fractions.
+Irrational numbers.
+Complex numbers.
+
+[pause]
+
+So why stop there?
+
+Here’s where the theorem steps in.
+
+Every non-constant polynomial with complex coefficients has at least one complex solution.
+
+[pause]
+
+That’s it.
+That’s the claim.
+
+And it’s enormous.
+
+[brief pause]
+
+It means there is no polynomial equation that forces us to invent a brand-new kind of number beyond complex numbers.
+
+[pause]
+
+But proving this wasn’t easy.
+
+Some of the greatest minds in history got it wrong.
+Leibniz doubted it.
+Euler asserted it without proof.
+Others assumed the answer before showing it existed.
+
+[pause]
+
+Finally, a young mathematician named Gauss cracked it.
+And later, simpler ideas emerged.
+
+Here’s the intuition.
+
+Imagine drawing the value of a polynomial as you move across the complex plane.
+If the polynomial never hit zero,
+then its distance from zero would have a smallest possible value.
+
+[pause]
+
+But when you zoom in carefully…
+when you move just a tiny bit in the right direction…
+
+[brief pause]
+
+That distance always gets smaller.
+
+[pause]
+
+Contradiction.
+
+So the polynomial must hit zero somewhere.
+
+CLOSING — Final thirty seconds
+
+And that’s the punchline.
+
+[pause]
+
+Complex numbers aren’t just another extension.
+They’re the final one — at least for polynomials.
+
+Every polynomial of degree n has exactly n complex roots,
+if you count them properly.
+
+[pause]
+
+So the next time you see an equation that looks impossible…
+remember this.
+
+[brief pause]
+
+Mathematics already built the universe big enough to solve it.
+
+[long pause]
+
+And that universe is the complex numbers.

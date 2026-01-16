@@ -1,0 +1,43 @@
+I have uploaded a PDF lesson. Please create an audiobook-style narration script 
+optimized for text-to-speech models.
+
+**AUDIO SPECIFICATIONS:**
+
+TARGET AUDIENCE: Students aged 18-23
+DURATION: [5 minutes / 10 minutes / 15 minutes]
+NARRATION STYLE: Engaging storyteller (not dry lecture)
+
+**SCRIPT REQUIREMENTS:**
+
+1. OPENING (First 30 seconds)
+   - Hook the listener with intrigue, question, or story
+   - Set the scene/context
+   - No visual references (audio-only)
+
+2. MAIN CONTENT (Middle 70%)
+   - Convert concepts into narrative flow
+   - Use vivid descriptions and analogies
+   - Build progressively (can't flip back pages)
+   - Include verbal signposts ("First...", "Here's why...", "But wait...")
+
+3. CLOSING (Final 30 seconds)
+   - Satisfying conclusion
+   - Key takeaway restated
+   - Leave them thinking
+
+**TTS OPTIMIZATION:**
+✓ Write exactly as it should be spoken
+✓ Mark pauses: [pause], [long pause], [brief pause]
+✓ Mark emphasis: *emphasized words in italics*
+✓ Spell out numbers/symbols phonetically when needed
+✓ Break complex ideas into short sentences
+✓ Use conversational rhythm (contractions, natural speech)
+✓ Avoid parentheses, footnotes, or visual references
+
+**TONE:**
+- Conversational but intelligent
+- Like a knowledgeable friend telling a fascinating story
+- Warm, engaging, not condescending
+- Natural pacing with strategic pauses
+
+Generate the narration script now.
