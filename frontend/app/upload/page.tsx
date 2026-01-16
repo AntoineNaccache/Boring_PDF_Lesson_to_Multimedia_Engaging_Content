@@ -9,7 +9,8 @@ import { ThreeScene } from "@/components/three-scene"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
-import { Video, ImageIcon, List, Upload, ArrowRight, Check, Loader2 } from "lucide-react"
+import { Video, ImageIcon, List, Upload, ArrowRight, Check, Loader2, AlertCircle } from "lucide-react"
+import { uploadPDF, startConversion } from "@/lib/api"
 
 type OutputFormat = "video" | "comic" | "steps"
 
@@ -19,6 +20,8 @@ export default function UploadPage() {
   const [selectedFormat, setSelectedFormat] = useState<OutputFormat | null>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [uploadProgress, setUploadProgress] = useState<string>("")
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -50,11 +53,29 @@ export default function UploadPage() {
     if (!file || !selectedFormat) return
 
     setIsProcessing(true)
-    // Simulate processing
-    await new Promise((resolve) => setTimeout(resolve, 2000))
+    setError(null)
+    setUploadProgress("Uploading file...")
 
-    // Navigate to results with query params
-    router.push(`/results?format=${selectedFormat}&filename=${encodeURIComponent(file.name)}`)
+    try {
+      // Upload the PDF file
+      const uploadResponse = await uploadPDF(file, selectedFormat)
+      const jobId = uploadResponse.job_id
+
+      setUploadProgress("Starting conversion...")
+
+      // Start the conversion process
+      await startConversion(jobId)
+
+      setUploadProgress("Conversion started!")
+
+      // Navigate to results page with job ID
+      router.push(`/results?jobId=${jobId}&format=${selectedFormat}&filename=${encodeURIComponent(file.name)}`)
+    } catch (err: any) {
+      console.error("Conversion error:", err)
+      setError(err.message || "Failed to convert PDF. Please try again.")
+      setIsProcessing(false)
+      setUploadProgress("")
+    }
   }
 
   const formats = [
@@ -189,8 +210,23 @@ export default function UploadPage() {
             </CardContent>
           </Card>
 
+          {/* Error Message */}
+          {error && (
+            <Card className="mb-8 border-red-500/50 bg-red-500/10 backdrop-blur-sm">
+              <CardContent className="pt-6">
+                <div className="flex items-start gap-3">
+                  <AlertCircle className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold text-red-500">Upload Error</p>
+                    <p className="text-sm text-red-500/80 mt-1">{error}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           {/* Convert Button */}
-          <div className="flex justify-center">
+          <div className="flex flex-col items-center gap-4">
             <Button
               size="lg"
               onClick={handleConvert}
@@ -200,7 +236,7 @@ export default function UploadPage() {
               {isProcessing ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Processing...
+                  {uploadProgress || "Processing..."}
                 </>
               ) : (
                 <>
@@ -209,6 +245,11 @@ export default function UploadPage() {
                 </>
               )}
             </Button>
+            {isProcessing && (
+              <p className="text-sm text-muted-foreground animate-pulse">
+                Please wait, this may take a moment...
+              </p>
+            )}
           </div>
         </div>
       </main>

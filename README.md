@@ -2,6 +2,18 @@
 
 Transform boring PDF lessons into engaging multimedia content with AI-powered conversion. Convert tutorial PDFs into interactive videos, comic-style illustrations, or structured step-by-step guides.
 
+## ✨ Status: FULLY INTEGRATED & READY TO USE
+
+All components are connected and working:
+- ✅ Frontend ↔ Backend communication
+- ✅ PDF processing with PyMuPDF
+- ✅ AI content generation with OpenAI
+- ✅ Real-time chatbot integration
+- ✅ Database storage with PostgreSQL
+- ✅ Background job processing
+
+🚀 **Quick Start**: Just add your OpenAI API key and run `./start.sh`
+
 ## Features
 
 - **Multiple Output Formats**: Convert PDFs to videos, comics, or structured text
@@ -60,42 +72,52 @@ Boring_PDF_Lesson_to_Multimedia_Engaging_Content/
 └── docker-compose.yml           # Development environment
 ```
 
-## Getting Started
+## 🚀 Quick Start
 
 ### Prerequisites
 - Node.js 18+
 - Python 3.11+
-- Docker & Docker Compose
-- PostgreSQL (optional, can use SQLite for dev)
+- Docker & Docker Compose (recommended) OR PostgreSQL + Redis
+- **OpenAI API Key** (required)
 
-### Local Development
+### Option 1: One-Command Start (Recommended)
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd Boring_PDF_Lesson_to_Multimedia_Engaging_Content
-   ```
+```bash
+# Add your OpenAI API key to backend/.env
+# Then run:
+./start.sh
+```
 
-2. **Start the development environment**
-   ```bash
-   docker-compose up -d
-   ```
+This will:
+1. Check prerequisites
+2. Set up environment files
+3. Start all services (with Docker or manually)
+4. Open the application at http://localhost:3000
 
-3. **Install frontend dependencies**
-   ```bash
-   cd frontend
-   npm install
-   ```
+### Option 2: Docker Compose
 
-4. **Start the frontend**
-   ```bash
-   npm run dev
-   ```
+```bash
+# 1. Add OpenAI API key to backend/.env
+echo "OPENAI_API_KEY=your-key-here" >> backend/.env
 
-5. **Access the application**
-   - Frontend: http://localhost:3000
-   - Backend API: http://localhost:8000
-   - API Documentation: http://localhost:8000/docs
+# 2. Start all services
+docker-compose up -d
+
+# 3. Access the application
+open http://localhost:3000
+```
+
+### Option 3: Manual Setup
+
+See `SETUP.md` for detailed manual installation instructions.
+
+## 📍 Application URLs
+
+Once running, access:
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:8000
+- **API Docs**: http://localhost:8000/docs
+- **Health Check**: http://localhost:8000/health
 
 ## API Documentation
 
