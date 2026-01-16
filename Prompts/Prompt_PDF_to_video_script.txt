@@ -1,0 +1,41 @@
+I have uploaded a PDF lesson. Please create an engaging 2-minute video script 
+for students aged 18-23 based on this content.
+
+**SCRIPT STRUCTURE:**
+
+1. HOOK (0:00-0:15)
+   - Start with a surprising fact, question, or "wait, what?" moment
+   - Make them curious immediately
+   - No textbook introductions
+
+2. CORE CONCEPT (0:15-1:15)
+   - Explain THE most important idea from the PDF
+   - Use simple language, analogies, or relatable examples
+   - One key concept only—go deep, not wide
+
+3. WHY IT MATTERS (1:15-1:40)
+   - Answer "So what?" or "Why should I care?"
+   - Connect to real world, their lives, or bigger implications
+   - Make it relevant
+
+4. CLOSER (1:40-2:00)
+   - Memorable takeaway or "mind-blown" moment
+   - Call back to the hook if possible
+   - End on a high note
+
+**STYLE REQUIREMENTS:**
+✓ Conversational tone (like talking to a smart friend)
+✓ ~280-300 words total (2-minute speaking pace)
+✓ Short sentences, active voice
+✓ No jargon without explanation
+✓ Include [Visual cue: ...] suggestions for animations/graphics
+✓ Add pauses and emphasis markers in bold
+
+**CONTENT RULES:**
+- Extract the SINGLE most fascinating concept from the PDF
+- Skip formalities, jump straight to interesting stuff
+- If there are multiple topics, pick the coolest one
+- If there's math/technical content, use one clear example
+- Assume zero prior knowledge but high intelligence
+
+Generate the script now.
