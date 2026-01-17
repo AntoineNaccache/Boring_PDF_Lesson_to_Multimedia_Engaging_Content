@@ -83,6 +83,10 @@ class Settings(BaseSettings):
     OPENAI_MODEL: str = "gpt-4-turbo-preview"
     OPENAI_IMAGE_MODEL: str = "dall-e-3"
 
+    # ElevenLabs Configuration
+    ELEVENLABS_API_KEY: Optional[str] = None
+    ELEVENLABS_VOICE_ID: str = "21m00Tcm4TlvDq8ikWAM"  # Default voice (Rachel)
+
     # Processing Configuration
     MAX_CONCURRENT_JOBS: int = 3
     JOB_TIMEOUT_SECONDS: int = 3600  # 1 hour

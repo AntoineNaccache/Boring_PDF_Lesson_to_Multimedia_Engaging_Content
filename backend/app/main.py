@@ -1,16 +1,17 @@
 """
 DocuMorph Backend API
 FastAPI application for PDF to multimedia conversion
+Simplified version with file-based storage (no database)
 """
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 import logging
+from pathlib import Path
 
 from app.api.api import api_router
 from app.core.config import settings
-from app.core.database import create_db_and_tables
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -21,9 +22,14 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     """Application lifespan manager"""
     # Startup
-    logger.info("Starting DocuMorph backend...")
-    create_db_and_tables()
-    logger.info("Database initialized")
+    logger.info("Starting DocuMorph backend (simplified mode - no database)...")
+
+    # Create necessary directories
+    Path(settings.UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
+    Path(settings.RESULTS_DIR).mkdir(parents=True, exist_ok=True)
+    Path("/tmp/documorph/storage/jobs").mkdir(parents=True, exist_ok=True)
+    Path("/tmp/documorph/storage/results").mkdir(parents=True, exist_ok=True)
+    logger.info("Storage directories initialized")
 
     yield
 
@@ -39,10 +45,10 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Set up CORS
+# Set up CORS - convert AnyHttpUrl objects to strings and remove trailing slashes
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.BACKEND_CORS_ORIGINS,
+    allow_origins=[str(origin).rstrip("/") for origin in settings.BACKEND_CORS_ORIGINS],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

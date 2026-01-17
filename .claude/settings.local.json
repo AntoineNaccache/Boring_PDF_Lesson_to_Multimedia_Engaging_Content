@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(.venvScriptsactivate)",
+      "Bash(uvicorn:*)",
+      "Bash(source .venv/Scripts/activate)",
+      "Bash(npm run dev:*)",
+      "Bash(npm install)",
+      "Bash(npm:*)",
+      "Bash(npm.cmd install:*)",
+      "Bash(npm.cmd run dev:*)",
+      "Bash(curl:*)"
+    ]
+  }
+}

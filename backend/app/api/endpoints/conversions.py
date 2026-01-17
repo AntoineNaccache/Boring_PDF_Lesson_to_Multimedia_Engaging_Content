@@ -17,12 +17,14 @@ from app.models.schemas import (
 )
 from app.services.pdf_processor import PDFProcessor
 from app.services.ai_service import AIService
+from app.services.audiobook_service import AudiobookService
 
 router = APIRouter()
 
 # Initialize services
 pdf_processor = PDFProcessor()
 ai_service = AIService()
+audiobook_service = AudiobookService()
 
 
 @router.post("/jobs/{job_id}/process")
@@ -79,7 +81,7 @@ async def process_conversion_job(job_id: int, db: Session):
             result.steps_data = json.dumps([step.dict() for step in steps])
 
         elif job.output_format.value == "comic":
-            # Generate comic pages
+            # Generate comic pages with images
             pages = await ai_service.generate_comic_pages(text, metadata.get("title", ""))
             result.comic_images = json.dumps([page.dict() for page in pages])
 
@@ -87,6 +89,21 @@ async def process_conversion_job(job_id: int, db: Session):
             # Generate video script
             script = await ai_service.generate_video_script(text, metadata.get("title", ""))
             result.content_data = json.dumps(script)
+
+        elif job.output_format.value == "audiobook":
+            # Generate audiobook with ElevenLabs TTS
+            script, audio_path = await audiobook_service.create_audiobook(
+                text=text,
+                job_id=job.id,
+                title=metadata.get("title", "")
+            )
+            result.audio_script = script
+            result.audio_path = audio_path
+            result.content_data = json.dumps({
+                "script": script,
+                "audio_url": audio_path,
+                "title": metadata.get("title", "Audiobook")
+            })
 
         # Save result
         db.add(result)

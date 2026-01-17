@@ -85,53 +85,104 @@ class AIService:
 
     async def generate_comic_pages(self, text: str, title: str = "") -> List[ComicPageData]:
         """
-        Generate comic-style page descriptions from PDF text
+        Generate comic-style page descriptions from PDF text with enhanced visual storytelling
 
         Args:
             text: Extracted PDF text
             title: Optional title for the content
 
         Returns:
-            List of ComicPageData objects
+            List of ComicPageData objects with generated images
         """
         try:
             prompt = f"""
-            Break down the following tutorial content into 4 comic book style pages.
-            Each page should represent a key stage of the tutorial.
+I have uploaded a PDF lesson. Please create a comic book image concept based on this content.
 
-            Content: {text[:3000]}
+**IMAGE SPECIFICATIONS:**
 
-            For each page, provide:
-            - A dramatic title
-            - A detailed description for AI image generation
+TARGET: Students aged 18-23
+FORMAT: Full page layout with 4-6 panels
+STYLE: Modern comic book aesthetic (vibrant colors, dynamic angles, bold lines)
 
-            Return as JSON array with keys: id, title, query
+**CONTENT EXTRACTION:**
+1. Identify the MOST visual/dramatic concept from the PDF
+2. Create a metaphorical or literal scene that illustrates it
+3. Include minimal text (speech bubbles, captions, or labels)
+
+**FOR EACH PANEL, PROVIDE:**
+
+1. SCENE DESCRIPTION (2-3 sentences)
+   - What's happening in the image
+   - The "moment" being captured
+
+2. DETAILED IMAGE PROMPT (for AI image generation)
+   Include:
+   - Art style specifications (bold ink lines, vibrant colors, dynamic angles)
+   - Character descriptions (if any)
+   - Setting/background details
+   - Color palette
+   - Composition/camera angle
+   - Mood/atmosphere
+   - Text elements (speech bubbles, labels, sound effects)
+
+3. EDUCATIONAL OVERLAY
+   - What concept this image teaches
+   - Key term labels/annotations to add
+   - Optional: Small text box with core definition
+
+**Content:** {text[:3000]}
+
+Return as JSON array with keys: id, title, query
+Each "query" should be a complete, detailed DALL-E prompt ready for image generation.
+
+Example format:
+"Comic book style illustration, bold ink lines, vibrant colors, 4K resolution. A hero mathematician stands before a glowing complex plane with swirling polynomial curves. Dynamic low-angle shot. Educational labels show 'Root 1' and 'Root 2'. Color palette: midnight blue, emerald green, gold. Mood: triumphant discovery. Professional comic art quality."
+
+Generate the comic concept now.
             """
 
             response = self.client.chat.completions.create(
                 model=self.model,
                 messages=[
-                    {"role": "system", "content": "You are a creative assistant that designs comic book pages. Focus on visual storytelling and dramatic scenes."},
+                    {"role": "system", "content": "You are a creative visual storyteller who transforms educational content into dramatic comic book panels. Create detailed image prompts that are both visually stunning and educationally valuable."},
                     {"role": "user", "content": prompt}
                 ],
-                temperature=0.7,
-                max_tokens=1500
+                temperature=0.8,
+                max_tokens=2500
             )
 
             content = response.choices[0].message.content
+
+            # Try to parse JSON, handle potential markdown code blocks
+            if "```json" in content:
+                content = content.split("```json")[1].split("```")[0].strip()
+            elif "```" in content:
+                content = content.split("```")[1].split("```")[0].strip()
+
             pages_data = json.loads(content)
 
-            # Convert to ComicPageData objects
+            # Convert to ComicPageData objects and generate images
             pages = []
-            for item in pages_data:
-                pages.append(ComicPageData(
+            for item in pages_data[:6]:  # Limit to 6 pages max
+                page = ComicPageData(
                     id=item.get('id', len(pages) + 1),
                     title=item.get('title', f'Page {len(pages) + 1}'),
                     query=item.get('query', ''),
                     image_path=None
-                ))
+                )
 
-            logger.info(f"Generated {len(pages)} comic pages")
+                # Generate image for this page
+                if page.query:
+                    try:
+                        image_url = await self.generate_comic_image(page.query)
+                        page.image_path = image_url
+                        logger.info(f"Generated image for page {page.id}: {page.title}")
+                    except Exception as img_error:
+                        logger.warning(f"Failed to generate image for page {page.id}: {str(img_error)}")
+
+                pages.append(page)
+
+            logger.info(f"Generated {len(pages)} comic pages with images")
             return pages
 
         except Exception as e:
@@ -141,7 +192,7 @@ class AIService:
                 ComicPageData(
                     id=1,
                     title="The Beginning",
-                    query="comic book style illustration of starting a tutorial",
+                    query="comic book style illustration, bold ink lines, vibrant colors. Educational concept visualization with dramatic lighting",
                     image_path=None
                 )
             ]
@@ -159,25 +210,58 @@ class AIService:
         """
         try:
             prompt = f"""
-            Create a video script for the following tutorial content.
-            Include:
-            - Opening narration
-            - Step-by-step voiceover script
-            - Key visual descriptions
-            - Closing remarks
+I have uploaded a PDF lesson. Please create an engaging 2-minute video script
+for students aged 18-23 based on this content.
 
-            Content: {text[:4000]}
+**SCRIPT STRUCTURE:**
 
-            Return as JSON with keys: title, opening, steps (array), visuals (array), closing
+1. HOOK (0:00-0:15)
+   - Start with a surprising fact, question, or "wait, what?" moment
+   - Make them curious immediately
+   - No textbook introductions
+
+2. CORE CONCEPT (0:15-1:15)
+   - Explain THE most important idea from the PDF
+   - Use simple language, analogies, or relatable examples
+   - One key concept only—go deep, not wide
+
+3. WHY IT MATTERS (1:15-1:40)
+   - Answer "So what?" or "Why should I care?"
+   - Connect to real world, their lives, or bigger implications
+   - Make it relevant
+
+4. CLOSER (1:40-2:00)
+   - Memorable takeaway or "mind-blown" moment
+   - Call back to the hook if possible
+   - End on a high note
+
+**STYLE REQUIREMENTS:**
+✓ Conversational tone (like talking to a smart friend)
+✓ ~280-300 words total (2-minute speaking pace)
+✓ Short sentences, active voice
+✓ No jargon without explanation
+✓ Include [Visual cue: ...] suggestions for animations/graphics
+✓ Add pauses and emphasis markers in bold
+
+**CONTENT RULES:**
+- Extract the SINGLE most fascinating concept from the PDF
+- Skip formalities, jump straight to interesting stuff
+- If there are multiple topics, pick the coolest one
+- If there's math/technical content, use one clear example
+- Assume zero prior knowledge but high intelligence
+
+**Content:** {text[:4000]}
+
+Return as JSON with keys: title, opening, steps (array), visuals (array), closing
             """
 
             response = self.client.chat.completions.create(
                 model=self.model,
                 messages=[
-                    {"role": "system", "content": "You are a video script writer specializing in educational content."},
+                    {"role": "system", "content": "You are an engaging video script writer who creates captivating educational content for young adults. Always start with a hook and make complex ideas accessible and exciting."},
                     {"role": "user", "content": prompt}
                 ],
-                temperature=0.4,
+                temperature=0.7,
                 max_tokens=2000
             )
 
@@ -222,6 +306,40 @@ class AIService:
 
         except Exception as e:
             logger.error(f"Error generating image: {str(e)}")
+            return None
+
+    async def generate_comic_image(self, prompt: str) -> Optional[str]:
+        """
+        Generate a comic book style image using DALL-E with optimized settings
+
+        Args:
+            prompt: Detailed image generation prompt (should already include style specifications)
+
+        Returns:
+            URL to generated image or None if failed
+        """
+        try:
+            # The prompt should already be detailed, so we don't add much
+            # Just ensure it's optimized for comic style if not already specified
+            if "comic" not in prompt.lower():
+                enhanced_prompt = f"Comic book style, bold ink lines, vibrant colors: {prompt}"
+            else:
+                enhanced_prompt = prompt
+
+            response = self.client.images.generate(
+                model=self.image_model,
+                prompt=enhanced_prompt,
+                size="1024x1792",  # Portrait orientation for comic pages
+                quality="hd",  # Higher quality for comic artwork
+                n=1,
+            )
+
+            image_url = response.data[0].url
+            logger.info(f"Generated comic image: {prompt[:50]}...")
+            return image_url
+
+        except Exception as e:
+            logger.error(f"Error generating comic image: {str(e)}")
             return None
 
     async def chat_with_content(self, user_message: str, context: str) -> str:

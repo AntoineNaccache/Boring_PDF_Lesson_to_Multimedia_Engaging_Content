@@ -23,6 +23,7 @@ class OutputFormat(str, enum.Enum):
     VIDEO = "video"
     COMIC = "comic"
     STEPS = "steps"
+    AUDIOBOOK = "audiobook"
 
 
 class ConversionJob(Base):
@@ -66,6 +67,8 @@ class ConversionResult(Base):
 
     # File paths for generated content
     video_path = Column(String(500), nullable=True)
+    audio_path = Column(String(500), nullable=True)  # Path to audiobook MP3
+    audio_script = Column(Text, nullable=True)  # Audiobook script text
     comic_images = Column(Text, nullable=True)  # JSON array of image paths
     steps_data = Column(Text, nullable=True)  # JSON data for step-by-step content
 
